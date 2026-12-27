@@ -1,18 +1,10 @@
 /**
- * Portfolio assistant: chat widget that answers visitors' questions about Eman.
- * The backend lives in assistant-api/. Set its address in index.html with
- * data-endpoint on this script tag; until then the live site shows quick links
- * instead of the chat.
+ * "Ask about Eman" button: answers visitors' questions about Eman.
+ * The answers come from js/assistant-answers.js; nothing leaves the browser.
  */
 (function () {
   'use strict';
 
-  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const endpoint = isLocal
-    ? 'http://localhost:3000/api/chat'
-    : document.currentScript.dataset.endpoint;
-
-  const MAX_HISTORY = 11; // the API accepts 20; odd, so it starts with a question
   const LINKS = {
     'case-study': ['Case study', '#case-study'],
     experience: ['Experience', '#experience'],
@@ -29,7 +21,8 @@
   const SUGGESTIONS = [
     "What is Eman's strongest experience?",
     'Tell me about the duplicate charges fix',
-    'Is Eman available for remote work?'
+    'Is Eman available for remote work?',
+    'ما هي خبرة إيمان؟'
   ];
 
   const root = document.createElement('div');
@@ -48,7 +41,7 @@
         <input type="text" maxlength="1000" autocomplete="off" dir="auto" placeholder="Type your question" aria-label="Your question">
         <button type="submit" aria-label="Send"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
       </form>
-      <p class="assistant-note">AI answers can be wrong. Please don't share sensitive information.</p>
+      <p class="assistant-note">Automatic answers based on this portfolio.</p>
     </section>`;
   document.body.appendChild(root);
 
@@ -57,22 +50,18 @@
   const log = root.querySelector('.assistant-log');
   const form = root.querySelector('form');
   const input = form.querySelector('input');
-  const sendButton = form.querySelector('button');
-  const closeButton = root.querySelector('.assistant-close');
-  const history = [];
-  let busy = false;
 
   function setOpen(open) {
     panel.hidden = !open;
     launcher.hidden = open;
     launcher.setAttribute('aria-expanded', String(open));
-    (!open ? launcher : endpoint ? input : closeButton).focus();
+    (open ? input : launcher).focus();
   }
   launcher.addEventListener('click', () => setOpen(true));
-  closeButton.addEventListener('click', () => setOpen(false));
+  root.querySelector('.assistant-close').addEventListener('click', () => setOpen(false));
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
 
-  // Model output is only ever set as text, never as HTML.
+  // Messages are only ever set as text, never as HTML.
   function addMessage(role, text) {
     const el = document.createElement('div');
     el.className = `assistant-msg assistant-msg-${role}`;
@@ -84,6 +73,7 @@
   }
 
   function addLinks(ids) {
+    if (!ids.length) return;
     const row = document.createElement('div');
     row.className = 'assistant-chips';
     ids.filter(id => Object.hasOwn(LINKS, id)).forEach(id => {
@@ -104,95 +94,23 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  async function ask(question) {
-    if (busy) return;
-    busy = true;
-    sendButton.disabled = true;
+  function ask(question) {
     root.querySelector('.assistant-suggestions')?.remove();
     addMessage('user', question);
-    const bubble = addMessage('assistant', 'Thinking…');
-    bubble.classList.add('is-pending');
-
-    let answer = '';
-    let finished = false;
-    const links = new Set();
-    const handle = event => {
-      if (event.type === 'text') {
-        answer += event.text;
-        bubble.classList.remove('is-pending');
-        bubble.textContent = answer;
-        log.scrollTop = log.scrollHeight;
-      } else if (event.type === 'status' && !answer) {
-        bubble.textContent = event.text;
-      } else if (event.type === 'links') {
-        event.links.forEach(id => links.add(id));
-      } else if (event.type === 'done') {
-        finished = true;
-      } else if (event.type === 'error') {
-        throw new UserError(event.text);
-      }
-    };
-
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          messages: [...history, { role: 'user', content: question }].slice(-MAX_HISTORY)
-        })
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new UserError(body.error);
-      }
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop();
-        lines.filter(Boolean).forEach(line => handle(JSON.parse(line)));
-      }
-      if (!finished) throw new UserError('The answer was cut off. Please try again.');
-
-      history.push({ role: 'user', content: question }, { role: 'assistant', content: answer.slice(0, 6000) });
-      if (links.size) addLinks([...links]);
-    } catch (error) {
-      const text = (error instanceof UserError && error.message) ||
-        'The assistant is unavailable right now. You can email Eman instead.';
-      if (!answer) bubble.remove();
-      addMessage('error', text);
-      addLinks(['email']);
-    } finally {
-      busy = false;
-      sendButton.disabled = false;
-    }
+    const answer = window.assistantAnswer(question);
+    addMessage('assistant', answer.text);
+    addLinks(answer.links);
   }
-
-  class UserError extends Error {}
 
   form.addEventListener('submit', e => {
     e.preventDefault();
     const question = input.value.trim();
-    if (!question || busy) return;
+    if (!question) return;
     input.value = '';
     ask(question);
   });
 
-  if (!endpoint) {
-    panel.classList.add('is-links');
-    form.hidden = true;
-    root.querySelector('.assistant-note').hidden = true;
-    addMessage('assistant', 'Hi! The AI chat is coming soon. Until then, here is where to learn more about Eman or get in touch.');
-    addLinks(['cv', 'experience', 'projects', 'skills', 'email', 'linkedin']);
-    return;
-  }
-
-  addMessage('assistant', "Hi! I'm an AI assistant. Ask me about Eman's experience, projects or skills, in English or Arabic.");
+  addMessage('assistant', "Hi! Ask me about Eman's experience, projects or skills, in English or Arabic.");
   const suggestions = document.createElement('div');
   suggestions.className = 'assistant-chips assistant-suggestions';
   SUGGESTIONS.forEach(text => {
