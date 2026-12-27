@@ -186,3 +186,6 @@ body.dark-mode .assistant {
     border-radius: 0;
   }
 }
+
+/* Quick links shown while no chat backend is set: only as tall as its content */
+.assistant .assistant-panel.is-links { top: auto; height: auto; }

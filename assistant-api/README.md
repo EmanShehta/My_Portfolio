@@ -27,7 +27,7 @@ Open http://localhost:3000.
 4. After the deploy, set the address in `index.html` and publish the page:
    `<script src="js/assistant.js" data-endpoint="https://YOUR-PROJECT.vercel.app/api/chat"></script>`
 
-Until `data-endpoint` is set, the button stays hidden on the live site.
+Until `data-endpoint` is set, the button on the live site opens quick links instead of the chat.
 
 Optional variables:
 
