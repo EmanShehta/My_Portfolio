@@ -1,7 +1,8 @@
 /**
  * Portfolio assistant: chat widget that answers visitors' questions about Eman.
  * The backend lives in assistant-api/. Set its address in index.html with
- * data-endpoint on this script tag; until then the widget only shows on localhost.
+ * data-endpoint on this script tag; until then the live site shows quick links
+ * instead of the chat.
  */
 (function () {
   'use strict';
@@ -10,7 +11,6 @@
   const endpoint = isLocal
     ? 'http://localhost:3000/api/chat'
     : document.currentScript.dataset.endpoint;
-  if (!endpoint) return;
 
   const MAX_HISTORY = 11; // the API accepts 20; odd, so it starts with a question
   const LINKS = {
@@ -58,6 +58,7 @@
   const form = root.querySelector('form');
   const input = form.querySelector('input');
   const sendButton = form.querySelector('button');
+  const closeButton = root.querySelector('.assistant-close');
   const history = [];
   let busy = false;
 
@@ -65,10 +66,10 @@
     panel.hidden = !open;
     launcher.hidden = open;
     launcher.setAttribute('aria-expanded', String(open));
-    (open ? input : launcher).focus();
+    (!open ? launcher : endpoint ? input : closeButton).focus();
   }
   launcher.addEventListener('click', () => setOpen(true));
-  root.querySelector('.assistant-close').addEventListener('click', () => setOpen(false));
+  closeButton.addEventListener('click', () => setOpen(false));
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
 
   // Model output is only ever set as text, never as HTML.
@@ -181,6 +182,15 @@
     input.value = '';
     ask(question);
   });
+
+  if (!endpoint) {
+    panel.classList.add('is-links');
+    form.hidden = true;
+    root.querySelector('.assistant-note').hidden = true;
+    addMessage('assistant', 'Hi! The AI chat is coming soon. Until then, here is where to learn more about Eman or get in touch.');
+    addLinks(['cv', 'experience', 'projects', 'skills', 'email', 'linkedin']);
+    return;
+  }
 
   addMessage('assistant', "Hi! I'm an AI assistant. Ask me about Eman's experience, projects or skills, in English or Arabic.");
   const suggestions = document.createElement('div');
