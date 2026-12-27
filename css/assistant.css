@@ -102,8 +102,6 @@ body.dark-mode .assistant {
 
 .assistant-msg-assistant { align-self: flex-start; background: var(--as-soft); }
 .assistant-msg-user { align-self: flex-end; background: var(--theme-primary); color: #fff; }
-.assistant-msg-error { align-self: flex-start; border: 1px solid var(--as-border); }
-.assistant-msg.is-pending { color: var(--as-muted); }
 
 .assistant-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -157,8 +155,6 @@ body.dark-mode .assistant {
   cursor: pointer;
 }
 
-.assistant-form button:disabled { opacity: 0.5; cursor: default; }
-
 .assistant p.assistant-note {
   margin: 0;
   padding: 0 12px 10px;
@@ -187,5 +183,6 @@ body.dark-mode .assistant {
   }
 }
 
-/* Quick links shown while no chat backend is set: only as tall as its content */
-.assistant .assistant-panel.is-links { top: auto; height: auto; }
+/* The site styles all scrollbars with a dark track */
+.assistant-log::-webkit-scrollbar { width: 8px; }
+.assistant-log::-webkit-scrollbar-track { background: transparent !important; }
