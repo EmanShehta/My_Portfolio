@@ -1,0 +1,188 @@
+/* Portfolio assistant (js/assistant.js). Colors follow the theme switcher and dark mode. */
+.assistant {
+  --as-bg: #fff;
+  --as-text: #222;
+  --as-muted: #666;
+  --as-soft: #f1f1f3;
+  --as-border: #dcdce0;
+  --as-accent-text: var(--theme-primary);
+}
+
+body.dark-mode .assistant {
+  --as-bg: #1b1b1d;
+  --as-text: #ececee;
+  --as-muted: #a9a9af;
+  --as-soft: #2a2a2e;
+  --as-border: #3b3b40;
+  --as-accent-text: #ececee;
+}
+
+.assistant [hidden] { display: none !important; }
+
+.assistant-launcher {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--theme-primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.assistant-launcher:hover { background: var(--theme-secondary); }
+
+.assistant-panel {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 1000000; /* above the navbar (999999) */
+  display: flex;
+  flex-direction: column;
+  width: 370px;
+  height: min(560px, calc(100vh - 40px));
+  padding: 0; /* the site pads every <section> on small screens */
+  overflow: hidden;
+  border: 1px solid var(--as-border);
+  border-radius: 14px;
+  background: var(--as-bg);
+  color: var(--as-text);
+  font-size: 15px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+}
+
+.assistant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 16px;
+  background: var(--theme-primary);
+  color: #fff;
+}
+
+.assistant-close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.assistant-close:hover { background: rgba(255, 255, 255, 0.18); }
+
+.assistant-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.assistant-msg {
+  max-width: 88%;
+  padding: 9px 13px;
+  border-radius: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-msg-assistant { align-self: flex-start; background: var(--as-soft); }
+.assistant-msg-user { align-self: flex-end; background: var(--theme-primary); color: #fff; }
+.assistant-msg-error { align-self: flex-start; border: 1px solid var(--as-border); }
+.assistant-msg.is-pending { color: var(--as-muted); }
+
+.assistant-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.assistant-chips a,
+.assistant-chips button {
+  padding: 7px 13px;
+  border: 1px solid var(--as-border);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--as-accent-text);
+  font-size: 14px;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.assistant-chips a:hover,
+.assistant-chips button:hover {
+  background: var(--as-soft);
+  color: var(--as-accent-text) !important; /* theme-switcher.css forces a:hover */
+}
+
+.assistant-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 12px 6px;
+  border-top: 1px solid var(--as-border);
+}
+
+.assistant-form input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--as-border);
+  border-radius: 10px;
+  background: var(--as-bg);
+  color: var(--as-text);
+  font-size: 16px; /* below 16px, iOS zooms in on focus */
+}
+
+.assistant-form input::placeholder { color: var(--as-muted); }
+
+.assistant-form button {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--theme-primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.assistant-form button:disabled { opacity: 0.5; cursor: default; }
+
+.assistant p.assistant-note {
+  margin: 0;
+  padding: 0 12px 10px;
+  color: var(--as-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.assistant button:focus-visible,
+.assistant a:focus-visible,
+.assistant input:focus-visible {
+  outline: 2px solid var(--as-accent-text);
+  outline-offset: 2px;
+}
+
+.assistant-close:focus-visible { outline-color: #fff !important; outline-offset: -4px !important; }
+
+@media (max-width: 576px) {
+  .assistant-launcher { left: 12px; bottom: 14px; }
+  .assistant-panel {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+  }
+}

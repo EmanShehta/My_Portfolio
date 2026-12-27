@@ -3143,6 +3143,7 @@ body.dark-mode .project-tech span {
   }
 
   section {
+    overflow-x: clip; /* slide-in cards start 100px off to the side */
     padding: 40px 0;
   }
 
